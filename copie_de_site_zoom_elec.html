@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZOOM ELEC | Électricité & Solutions Modernes</title>
+  <style>
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;color:#222}
+    header{background:#0b1c2d;color:#fff;padding:15px 30px;display:flex;align-items:center;justify-content:space-between}
+    header h1{margin:0;font-size:22px}
+    nav ul{list-style:none;margin:0;padding:0;display:flex;gap:20px}
+    nav ul li{position:relative}
+    nav ul li a{color:#fff;text-decoration:none;font-weight:600}
+    nav ul li ul{display:none;position:absolute;top:100%;left:0;background:#142e4d;padding:10px;min-width:180px}
+    nav ul li:hover ul{display:block}
+    nav ul li ul li{margin:5px 0}
+    .admin-icon{cursor:pointer;font-size:18px;background:#1f8ef1;padding:8px 12px;border-radius:50%;transition:transform 0.2s}
+    .admin-icon:hover{transform:scale(1.1)}
+    .hero{padding:60px 30px;background:linear-gradient(135deg,#1f8ef1,#0b1c2d);color:#fff;text-align:center;transition:all 0.5s}
+    .hero h2{font-size:36px;margin-bottom:10px}
+    .section{padding:40px 30px}
+    .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+    .card{background:#fff;border-radius:10px;box-shadow:0 4px 15px rgba(0,0,0,0.15);overflow:hidden;position:relative;transition:transform 0.3s,box-shadow 0.3s}
+    .card:hover{transform:translateY(-5px);box-shadow:0 8px 20px rgba(0,0,0,0.2)}
+    .card img{width:100%;height:150px;object-fit:cover;transition:transform 0.3s}
+    .card img:hover{transform:scale(1.05)}
+    .card div{padding:15px}
+    .card-actions{position:absolute;top:10px;right:10px;display:flex;gap:5px}
+    .card-actions button{padding:5px 8px;font-size:12px;border:none;border-radius:5px;cursor:pointer;color:#fff;transition:opacity 0.2s, transform 0.2s}
+    .card-actions button:hover{opacity:0.85;transform:scale(1.1)}
+    .edit-btn{background:#1f8ef1}
+    .delete-btn{background:#e74c3c}
+    footer{background:#0b1c2d;color:#fff;text-align:center;padding:20px}
+    /* Modal admin */
+    .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;z-index:1000;opacity:0;transition:opacity 0.3s}
+    .modal.show{display:flex;opacity:1}
+    .modal-content{background:#fff;padding:30px;border-radius:12px;width:350px;text-align:center;box-shadow:0 5px 15px rgba(0,0,0,0.3)}
+    .modal-content input{width:100%;padding:10px;margin-top:15px;border:1px solid #ccc;border-radius:6px}
+    .modal-content button{margin-top:15px;padding:10px;width:100%;background:#1f8ef1;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;transition:opacity 0.2s}
+    .modal-content button:hover{opacity:0.9}
+  </style>
+</head>
+<body>
+<header>
+  <h1>ZOOM ELEC</h1>
+  <nav>
+    <ul>
+      <li><a href="#">Accueil</a></li>
+      <li><a href="#">Services</a>
+        <ul>
+          <li><a href="#">Électricité bâtiment</a></li>
+          <li><a href="#">Panneaux solaires</a></li>
+          <li><a href="#">Caméras de surveillance</a></li>
+          <li><a href="#">Maintenance & Dépannage</a></li>
+        </ul>
+      </li>
+      <li><a href="#">Réalisations</a>
+        <ul>
+          <li><a href="#">Maisons</a></li>
+          <li><a href="#">Entreprises</a></li>
+          <li><a href="#">Chantiers</a></li>
+        </ul>
+      </li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </nav>
+  <div class="admin-icon" onclick="openAdmin()">⚙</div>
+</header>
+
+<section class="hero">
+  <h2>Solutions électriques modernes et fiables</h2>
+  <p>ZOOM ELEC vous accompagne dans tous vos projets électriques et énergétiques.</p>
+</section>
+
+<section class="section">
+  <h2>Nos services dynamiques</h2>
+  <div class="gallery" id="serviceGallery"></div>
+</section>
+
+<footer>
+  <p>© 2025 ZOOM ELEC – Tous droits réservés</p>
+</footer>
+
+<!-- Modal Admin -->
+<div class="modal" id="adminModal">
+  <div class="modal-content">
+    <h3>Connexion Panel Admin</h3>
+    <input type="password" id="adminPass" placeholder="Mot de passe" />
+    <button id="adminLoginBtn">Se connecter</button>
+  </div>
+</div>
+
+<!-- Panel Admin -->
+<div id="adminPanel" style="display:none;position:fixed;top:0;right:0;width:360px;height:100%;background:#ffffff;box-shadow:-5px 0 15px rgba(0,0,0,0.3);padding:20px;z-index:1500;overflow:auto">
+  <h2>Panel Admin ZOOM ELEC</h2>
+  <hr>
+  <h3>Ajouter un service</h3>
+  <input id="serviceTitle" placeholder="Titre du service" style="width:100%;padding:8px;margin-bottom:8px">
+  <textarea id="serviceDesc" placeholder="Description du service" style="width:100%;padding:8px;height:80px"></textarea>
+  <button onclick="addService()" style="margin-top:10px;width:100%;padding:10px;background:#1f8ef1;color:#fff;border:none;border-radius:6px">Ajouter</button>
+  <button onclick="closeAdminPanel()" style="margin-top:10px;width:100%;padding:8px">Fermer le panel</button>
+</div>
+
+<script>
+  const gallery = document.getElementById('serviceGallery');
+  let services = [];
+  const adminModal = document.getElementById('adminModal');
+  const adminLoginBtn = document.getElementById('adminLoginBtn');
+
+  for(let i=1;i<=20;i++){
+    services.push({id:i,title:`Service ${i}`,desc:`Description détaillée et professionnelle du service ${i} proposé par ZOOM ELEC, incluant qualité, sécurité et conformité.`});
+  }
+
+  function renderGallery(){
+    gallery.innerHTML='';
+    services.forEach(s=>{
+      const card = document.createElement('div');
+      card.className='card';
+      card.innerHTML= `
+        <img src='https://picsum.photos/400/300?random=${s.id}' alt='${s.title}'>
+        <div>
+          <h3>${s.title}</h3>
+          <p>${s.desc}</p>
+        </div>
+        <div class='card-actions'>
+          <button class='edit-btn' onclick='editService(${s.id})'>Modifier</button>
+          <button class='delete-btn' onclick='deleteService(${s.id})'>Supprimer</button>
+        </div>`;
+      gallery.appendChild(card);
+    });
+  }
+
+  function editService(id){
+    const s = services.find(svc=>svc.id===id);
+    const newTitle = prompt('Modifier le titre:', s.title);
+    const newDesc = prompt('Modifier la description:', s.desc);
+    if(newTitle) s.title=newTitle;
+    if(newDesc) s.desc=newDesc;
+    renderGallery();
+  }
+
+  function addService(){
+    const title = document.getElementById('serviceTitle').value;
+    const desc = document.getElementById('serviceDesc').value;
+    if(!title || !desc){alert('Veuillez remplir tous les champs');return;}
+    services.push({id:Date.now(),title,desc});
+    renderGallery();
+    document.getElementById('serviceTitle').value='';
+    document.getElementById('serviceDesc').value='';
+  }
+
+  function closeAdminPanel(){
+    document.getElementById('adminPanel').style.display='none';
+  }
+
+  function deleteService(id){
+    if(confirm('Voulez-vous vraiment supprimer ce service ?')){
+      services = services.filter(svc=>svc.id!==id);
+      renderGallery();
+    }
+  }
+
+  function openAdmin(){
+    adminModal.classList.add('show');
+  }
+
+  adminLoginBtn.addEventListener('click', () => {
+    const pass = document.getElementById('adminPass').value;
+    if(pass==='ZOOM26'){
+      adminModal.classList.remove('show');
+      document.getElementById('adminPanel').style.display='block';
+    } else {
+      alert('Mot de passe incorrect');
+    }
+  });
+      adminModal.classList.remove('show');
+      // Ici tu peux ajouter la logique pour afficher le vrai panel admin
+      alert('Panel admin accessible (simulation)');
+    } else {
+      alert('Mot de passe incorrect');
+    }
+  });
+
+  renderGallery();
+</script>
+</body>
+</html>
